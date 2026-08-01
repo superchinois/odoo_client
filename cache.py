@@ -1,5 +1,5 @@
 import datetime as dt
-from .dao import OdooDao
+from .dao import DAO
 from ._helpers import index_on_id, _map, get_values, merge_into
 
 class ByIdObject:
@@ -22,7 +22,7 @@ class Cache:
         self._initialized = False
         self._last_updated = dt.datetime.now()
         self._api = odoo_api
-        self._dao = OdooDao(self._api)
+        self._dao = DAO(self._api)
         self._data_cache = {'id2obj': {}}
         _fields = ['partners', 'suppliers', 'variants', 'items']
         for f in _fields:

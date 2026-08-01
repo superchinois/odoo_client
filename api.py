@@ -6,7 +6,7 @@ class API:
     def __init__(self, app_config):
         keyf = ["ODOO_DB", "ODOO_URL", "ODOO_USERNAME", "ODOO_APIKEY"]
         rpc_params = functools.reduce(lambda acc, f: acc + [getattr(app_config, f)], keyf, [])
-        self.rpc = OdooRPC(*rpc_params)
+        self.rpc = RPC(*rpc_params)
         self.o_execute = self.rpc.o_execute()
         self.get_id = get_id_or_else("XX")
 
