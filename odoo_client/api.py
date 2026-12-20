@@ -19,7 +19,10 @@ class API:
         return result
 
     def create_(self, model, data):
-        result = self.o_execute(model, "create", data)
+        # ``data`` must be wrapped in a list: Odoo's ``execute_kw`` treats the
+        # ``params`` argument as the positional args to ``create``, so passing
+        # the dict directly would unpack its keys as separate positional args.
+        result = self.o_execute(model, "create", [data])
         return result
 
     def update_(self, model, list_args, dict_args):
