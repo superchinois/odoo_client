@@ -39,6 +39,9 @@ class Cache:
         if force or not self._initialized or outdated:
             self.dao.cache_data()
             self.dao.compute_quants()
+            self.dao.compute_taxes()
+            # Must run before _compute_maps(), which copies item keys.
+            self.dao.fill_taxes()
             self.dao.fill_stock()
             self._compute_maps()
             # Only set initialization & timestamps after successful completion

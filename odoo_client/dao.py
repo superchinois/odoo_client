@@ -31,7 +31,7 @@ class DAO:
         try: 
             self.items = self._api.extract_from_odoo("product.template", [], self.item_fields)
             self.packs = self._api.extract_from_odoo("product.packaging", eq_("name", "COL"), to_odoo_fields(self.packaging_f))
-            self.taxes = index_on_id(self._api.extract_from_odoo("account.tax", eq_('company_id', 1), ["name", "amount", "company_id"]))
+            self.taxes = index_on_id(self._api.extract_from_odoo("account.tax", eq_('company_id', 1), ["name", "amount", "amount_type", "company_id"]))
             self.uoms = index_on_id(self._api.extract_from_odoo("uom.uom", [], ["factor_inv"]))
             self.sellers = index_on_id(self._api.extract_from_odoo("res.partner", [["supplier_rank", ">", 0]], ["name"]))
         except Exception as e:
@@ -104,4 +104,32 @@ class DAO:
             item['onhand'] = self.stock_for(item["id"])
             
         # FIX: Also fixes the NameError bug (self.items instead of items)
+        return self.items
+
+    def compute_taxes(self):
+        """Index percent-type taxes as ``{tax_id: amount}``.
+
+        Fixed-amount and division taxes are dropped: their ``amount`` is not
+        a percentage and must not end up on an item as a rate.
+        """
+        self.tax_rates = {
+            tax_id: float(tax["amount"])
+            for tax_id, tax in (self.taxes or {}).items()
+            if tax.get("amount_type") == "percent"
+        }
+
+    def fill_taxes(self):
+        """Attach each item's single customer tax percentage.
+
+        ``taxes_id`` is the template's customer-tax list; the first percent
+        entry that resolves wins. Items with no usable tax get ``0.0``, so
+        the field is always a float.
+        """
+        for item in self.items:
+            item['tax_rate'] = next(
+                (self.tax_rates[tax_id]
+                 for tax_id in item.get('taxes_id') or []
+                 if tax_id in self.tax_rates),
+                0.0,
+            )
         return self.items
