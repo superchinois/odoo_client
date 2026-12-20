@@ -6,7 +6,7 @@ class DAO:
     item_fields = [
         'barcode', 'barcode_ids', 'categ_id', 'default_code', 'name',
         'list_price', 'packaging_ids', 'pos_uom_default', 'product_uom_category_id',
-        'sale_ok', 'seller_ids', 'standard_price', 'taxes_id', 'weight', 'uom_id',
+        'sale_ok', 'seller_ids', 'standard_price', 'taxes_id', 'weight', 'uom_id', 'product_tag_ids',
         'product_variant_ids'  # <-- Added here
     ]
     sq_fields = [
